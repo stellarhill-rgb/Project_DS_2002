@@ -1,0 +1,24 @@
+CREATE SCHEMA estella_dw;
+
+SELECT * FROM estella_dw.fact_sales LIMIT 10;
+
+SELECT COUNT(*) AS joined_rows
+FROM estella_dw.fact_sales f
+JOIN estella_dw.dim_date d ON f.date_key = d.date_key;
+
+SELECT DISTINCT date_key FROM estella_dw.fact_sales ORDER BY date_key LIMIT 5;
+SELECT DISTINCT date_key FROM estella_dw.dim_date ORDER BY date_key LIMIT 5;
+
+
+SELECT r.region_name, SUM(f.extended_amount) AS revenue
+FROM estella_dw.fact_sales f
+JOIN estella_dw.dim_shipping_region r ON f.region_id = r.region_id
+GROUP BY r.region_name;
+
+
+SELECT COUNT(*) AS joined_rows
+FROM estella_dw.fact_sales f
+JOIN estella_dw.dim_date d ON f.date_key = d.date_key
+JOIN estella_dw.dim_product p ON f.product_id = p.product_id
+JOIN estella_dw.dim_customer c ON f.customer_id = c.customer_id
+JOIN estella_dw.dim_shipping_region r ON f.region_id = r.region_id;
