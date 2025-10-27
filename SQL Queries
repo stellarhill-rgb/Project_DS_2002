@@ -1,0 +1,52 @@
+SQL Queries to demonstrate data mart functionality: 
+
+
+-- To show total sales by year and region: 
+SELECT 
+  d.year, 
+  r.region_name, 
+  SUM(f.extended_amount) AS total_revenue
+FROM estella_dw.fact_sales f
+JOIN estella_dw.dim_date d ON f.date_key = d.date_key
+JOIN estella_dw.dim_shipping_region r ON f.region_id = r.region_id
+GROUP BY d.year, r.region_name
+ORDER BY d.year, total_revenue DESC;
+
+-- To show the top 5 products by revenue
+SELECT p.product_name, SUM(f.extended_amount) AS revenue
+FROM estella_dw.fact_sales f
+JOIN estella_dw.dim_product p ON f.product_id = p.product_id
+GROUP BY p.product_name
+ORDER BY revenue DESC
+LIMIT 5;
+
+-- To find the number of orders per customer region
+SELECT 
+  r.region_name, 
+  COUNT(f.order_id) AS order_count
+FROM estella_dw.fact_sales f
+JOIN estella_dw.dim_shipping_region r ON f.region_id = r.region_id
+GROUP BY r.region_name
+ORDER BY order_count DESC;
+
+-- To find the average order value by month
+SELECT 
+  d.year, 
+  d.month, 
+  ROUND(AVG(f.extended_amount), 2) AS avg_order_value
+FROM estella_dw.fact_sales f
+JOIN estella_dw.dim_date d ON f.date_key = d.date_key
+GROUP BY d.year, d.month
+ORDER BY d.year, d.month;
+
+-- To show the total quantity sold by product and region
+SELECT 
+  p.product_name, 
+  r.region_name, 
+  SUM(f.quantity) AS total_quantity
+FROM estella_dw.fact_sales f
+JOIN estella_dw.dim_product p ON f.product_id = p.product_id
+JOIN estella_dw.dim_shipping_region r ON f.region_id = r.region_id
+GROUP BY p.product_name, r.region_name
+ORDER BY total_quantity DESC
+LIMIT 10;
